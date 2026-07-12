@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - NumberStore011</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <div class="login-logo">
+                <i class="fas fa-crown"></i>
+                <h1>NUMBERSTORE011</h1>
+                <p>Admin Panel</p>
+            </div>
+            <form class="login-form" onsubmit="doLogin(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> İstifadəçi adı</label>
+                    <input type="text" id="loginUsername" placeholder="admin" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Şifrə</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" class="toggle-pass" onclick="togglePassword()">
+                            <i class="fas fa-eye" id="passIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="login-error" id="loginError"></div>
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Daxil ol
+                </button>
+            </form>
+            <p class="login-hint">Default: admin / Admin123!</p>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanel" class="admin-panel" style="display:none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-crown"></i>
+                    <div>
+                        <strong>NUMBERSTORE011</strong>
+                        <span>Admin Panel</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-page="numbers" onclick="showPage('numbers',this)">
+                    <i class="fas fa-phone"></i> Nömrələr
+                </a>
+                <a href="#" class="nav-item" data-page="add" onclick="showPage('add',this)">
+                    <i class="fas fa-plus-circle"></i> Nömrə Əlavə Et
+                </a>
+                <a href="#" class="nav-item" data-page="import" onclick="showPage('import',this)">
+                    <i class="fas fa-file-import"></i> Excel Import
+                </a>
+                <a href="/" class="nav-item" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> Sayta Get
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="adminUsername">admin</span>
+                </div>
+                <button class="logout-btn" onclick="doLogout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Toggle sidebar on mobile -->
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- DASHBOARD PAGE -->
+            <section id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h2><i class="fas fa-chart-pie"></i> Dashboard</h2>
+                </div>
+                <div class="stats-grid" id="dashboardStats">
+                    <div class="stat-card loading">
+                        <div class="stat-icon blue"><i class="fas fa-phone"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statTotal">...</div><div class="stat-label">Ümumi Nömrə</div></div>
+                    </div>
+                    <div class="stat-card loading">
+                        <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statActive">...</div><div class="stat-label">Aktiv</div></div>
+                    </div>
+                    <div class="stat-card loading">
+                        <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statReserved">...</div><div class="stat-label">Rezerv</div></div>
+                    </div>
+                    <div class="stat-card loading">
+                        <div class="stat-icon red"><i class="fas fa-ban"></i></div>
+                        <div class="stat-info"><div class="stat-num" id="statSold">...</div><div class="stat-label">Satılmış</div></div>
+                    </div>
+                </div>
+
+                <div class="dashboard-tables">
+                    <div class="dash-table">
+                        <h3><i class="fas fa-clock"></i> Son Əlavə Edilən Nömrələr</h3>
+                        <table class="admin-table" id="recentTable">
+                            <thead><tr><th>Nömrə</th><th>Qiymət</th><th>Operator</th><th>Status</th></tr></thead>
+                            <tbody id="recentBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="dash-table">
+                        <h3><i class="fas fa-edit"></i> Son Dəyişdirilən Nömrələr</h3>
+                        <table class="admin-table" id="updatedTable">
+                            <thead><tr><th>Nömrə</th><th>Qiymət</th><th>Operator</th><th>Status</th></tr></thead>
+                            <tbody id="updatedBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NUMBERS PAGE -->
+            <section id="page-numbers" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-phone"></i> Nömrələr</h2>
+                    <div class="header-actions">
+                        <button class="btn-gold" onclick="exportNumbers()">
+                            <i class="fas fa-file-export"></i> Excel Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <input type="text" id="filterSearch" placeholder="Nömrə axtar..." oninput="debounceFilter()" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterStatus" onchange="applyAdminFilter()" class="filter-select">
+                            <option value="">Bütün statuslar</option>
+                            <option value="active">Aktiv</option>
+                            <option value="reserved">Rezerv</option>
+                            <option value="sold">Satılmış</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterCategory" onchange="applyAdminFilter()" class="filter-select">
+                            <option value="">Bütün kateqoriyalar</option>
+                            <option value="VIP">VIP</option>
+                            <option value="Gold">Gold</option>
+                            <option value="Platinum">Platinum</option>
+                            <option value="Budget">Budget</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterOperator" onchange="applyAdminFilter()" class="filter-select">
+                            <option value="">Bütün operatorlar</option>
+                            <option value="Azercell">Azercell</option>
+                            <option value="Bakcell">Bakcell</option>
+                            <option value="Nar">Nar</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <input type="number" id="filterMinPrice" placeholder="Min qiymət" oninput="debounceFilter()" class="filter-input" style="width:110px;">
+                    </div>
+                    <div class="filter-group">
+                        <input type="number" id="filterMaxPrice" placeholder="Max qiymət" oninput="debounceFilter()" class="filter-input" style="width:110px;">
+                    </div>
+                    <button class="btn-outline" onclick="resetAdminFilter()"><i class="fas fa-undo"></i> Sıfırla</button>
+                </div>
+
+                <!-- Table -->
+                <div class="table-wrapper">
+                    <table class="admin-table" id="numbersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Telefon</th>
+                                <th>Qiymət</th>
+                                <th>Operator</th>
+                                <th>Kateqoriya</th>
+                                <th>Status</th>
+                                <th>Tarix</th>
+                                <th>Əməliyyatlar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="numbersBody"></tbody>
+                    </table>
+                    <div class="table-loading" id="tableLoading" style="display:none;">
+                        <i class="fas fa-spinner fa-spin"></i> Yüklənir...
+                    </div>
+                </div>
+
+                <!-- Admin Pagination -->
+                <div class="pagination" id="adminPagination"></div>
+            </section>
+
+            <!-- ADD NUMBER PAGE -->
+            <section id="page-add" class="page">
+                <div class="page-header">
+                    <h2 id="addPageTitle"><i class="fas fa-plus-circle"></i> Nömrə Əlavə Et</h2>
+                </div>
+                <div class="form-card">
+                    <form id="numberForm" onsubmit="submitNumber(event)">
+                        <input type="hidden" id="editId">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="fas fa-phone"></i> Telefon Nömrəsi *</label>
+                                <input type="text" id="formPhone" placeholder="0559406018" required class="form-input" maxlength="15">
+                                <small class="form-hint">Format: 0XXXXXXXXX (10 rəqəm)</small>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-dollar-sign"></i> Qiymət (AZN) *</label>
+                                <input type="number" id="formPrice" placeholder="450" required min="1" step="0.01" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-signal"></i> Operator *</label>
+                                <select id="formOperator" required class="form-input">
+                                    <option value="">Seçin...</option>
+                                    <option value="Azercell">Azercell</option>
+                                    <option value="Bakcell">Bakcell</option>
+                                    <option value="Nar">Nar</option>
+                                    <option value="Other">Digər</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tag"></i> Kateqoriya *</label>
+                                <select id="formCategory" required class="form-input">
+                                    <option value="">Seçin...</option>
+                                    <option value="VIP">VIP</option>
+                                    <option value="Gold">Gold</option>
+                                    <option value="Platinum">Platinum</option>
+                                    <option value="Budget">Budget</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-toggle-on"></i> Status</label>
+                                <select id="formStatus" class="form-input">
+                                    <option value="active">Aktiv</option>
+                                    <option value="reserved">Rezerv</option>
+                                    <option value="sold">Satılmış</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-error" id="formError"></div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-gold" id="submitBtn">
+                                <i class="fas fa-save"></i> <span id="submitBtnText">Əlavə Et</span>
+                            </button>
+                            <button type="button" class="btn-outline" onclick="resetForm()">
+                                <i class="fas fa-undo"></i> Sıfırla
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- IMPORT PAGE -->
+            <section id="page-import" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-file-import"></i> Excel / CSV Import</h2>
+                </div>
+                <div class="form-card">
+                    <div class="import-info">
+                        <h4><i class="fas fa-info-circle"></i> Fayl Formatı</h4>
+                        <p>Excel (.xlsx, .xls) və ya CSV faylı yükləyin. Aşağıdakı sütunlar olmalıdır:</p>
+                        <div class="format-preview">
+                            <code>phone | price | operator | category | status</code>
+                        </div>
+                        <p>Misal: <code>0559406018 | 450 | Bakcell | Gold | active</code></p>
+                        <p><strong>Qeyd:</strong> Əgər nömrə artıq mövcuddursa, məlumat avtomatik yenilənəcək (UPSERT).</p>
+                    </div>
+                    <div class="import-zone" id="importZone">
+                        <div class="import-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p>Faylı buraya sürükləyin və ya klikləyin</p>
+                        <small>.xlsx, .xls, .csv (Max 10MB)</small>
+                        <input type="file" id="importFile" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(this)">
+                    </div>
+                    <div class="import-selected" id="importSelected" style="display:none;">
+                        <i class="fas fa-file-excel" style="color:var(--gold)"></i>
+                        <span id="importFileName"></span>
+                        <button onclick="clearImportFile()"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="import-result" id="importResult" style="display:none;"></div>
+                    <button class="btn-gold" id="importBtn" onclick="doImport()" style="display:none;">
+                        <i class="fas fa-upload"></i> Yüklə və İdxal Et
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-overlay" id="editModalOverlay" onclick="closeEditModal()">
+        <div class="admin-modal" onclick="event.stopPropagation()">
+            <div class="admin-modal-header">
+                <h3><i class="fas fa-edit"></i> Nömrəni Redaktə Et</h3>
+                <button onclick="closeEditModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveEdit(event)" class="admin-modal-body">
+                <input type="hidden" id="editModalId">
+                <div class="form-group">
+                    <label>Telefon *</label>
+                    <input type="text" id="editPhone" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Qiymət (AZN) *</label>
+                    <input type="number" id="editPrice" required min="1" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Operator *</label>
+                    <select id="editOperator" required class="form-input">
+                        <option value="Azercell">Azercell</option>
+                        <option value="Bakcell">Bakcell</option>
+                        <option value="Nar">Nar</option>
+                        <option value="Other">Digər</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kateqoriya *</label>
+                    <select id="editCategory" required class="form-input">
+                        <option value="VIP">VIP</option>
+                        <option value="Gold">Gold</option>
+                        <option value="Platinum">Platinum</option>
+                        <option value="Budget">Budget</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="editStatus" class="form-input">
+                        <option value="active">Aktiv</option>
+                        <option value="reserved">Rezerv</option>
+                        <option value="sold">Satılmış</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-gold"><i class="fas fa-save"></i> Yadda saxla</button>
+                    <button type="button" class="btn-outline" onclick="closeEditModal()">İmtina</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CONFIRM MODAL -->
+    <div class="modal-overlay" id="confirmOverlay">
+        <div class="admin-modal confirm-modal" onclick="event.stopPropagation()">
+            <div class="confirm-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <h3 id="confirmTitle">Əminsinizmi?</h3>
+            <p id="confirmMsg">Bu əməliyyatı geri qaytarmaq mümkün olmayacaq.</p>
+            <div class="modal-actions">
+                <button class="btn-danger" id="confirmYes" onclick="">Bəli, Sil</button>
+                <button class="btn-outline" onclick="closeConfirm()">İmtina</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="adminToast" class="admin-toast"></div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
